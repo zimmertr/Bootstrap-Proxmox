@@ -1,5 +1,7 @@
 # Bootstrap Proxmox
 
+<img src="docs/images/icon.svg" alt="" width="96">
+
 * [Summary](#Summary)
 * [Instructions](#Instructions)
 <hr>
