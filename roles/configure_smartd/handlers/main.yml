@@ -1,0 +1,5 @@
+# Debian names smartd's unit after the package.
+- name: Restart smartd
+  ansible.builtin.systemd:
+    name: smartmontools
+    state: restarted

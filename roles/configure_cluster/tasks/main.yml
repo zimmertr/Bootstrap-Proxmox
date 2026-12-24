@@ -1,5 +1,6 @@
 - name: Creating the Proxmox cluster
-  command: "pvecm create {{ cluster_name }}"
-  ignore_errors: yes
-  failed_when: "'255' not in result.stderr"
-  register: result
+  command:
+    cmd: "pvecm create {{ cluster_name }}"
+    # pvecm writes this file when it creates a cluster, so a node that is
+    # already in one is left alone.
+    creates: /etc/pve/corosync.conf

@@ -13,6 +13,7 @@ This Ansible project contains a few roles that apply common configuration change
 | Role                          | Description                                                  |
 | ----------------------------- | ------------------------------------------------------------ |
 | `configure_cluster`           | Create a single-node Proxmox cluster                         |
+| `configure_smartd`            | Configure smartd to run scheduled SMART self-tests and send email notifications |
 | `configure_zed`               | Configure ZED and install Systemd units to enable automatic zpool scrubbing |
 | `disable_enterprise_repository` | Switch to no-subscription Apt repo & disable login banner |
 | `import_zfs_pool`             | Import and mount a list of ZFS Pools if they are not already imported |
@@ -29,7 +30,7 @@ Proxmox users and API Tokens are created by the `bootstrap/` Terraform root in [
 
 ## Instructions
 
-1. Configure any varibles as per your needs.
+1. Configure any variables as per your needs.
 2. Configure the inventory file according to your needs.
 3. Run the Ansible Playbook: `ansible-playbook -i inventory.yml prepare_proxmox.yml`
    * If you only want to run a specific role, pass in the name of the role as a tag. For example: `--tags configure_zed`

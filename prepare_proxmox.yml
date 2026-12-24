@@ -57,6 +57,14 @@
         - configure_zed
 
     - include_role:
+        name: configure_smartd
+        apply:
+          tags:
+            - configure_smartd
+      tags:
+        - configure_smartd
+
+    - include_role:
         name: install_nfs_server
         apply:
           tags:
@@ -79,3 +87,22 @@
             - import_zfs_pool
       tags:
         - import_zfs_pool
+
+  # post_tasks run after every role and handler, so the notice sits just above
+  # the recap. Tagged always, so a run limited to one role's tag prints it too.
+  # Debian leaves this file behind when an upgraded package, usually a kernel,
+  # needs a reboot to take effect.
+  post_tasks:
+    - name: Check whether an upgrade is waiting on a reboot
+      stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+      tags:
+        - always
+
+    - name: Reboot required
+      debug:
+        msg: "An upgrade is waiting on a reboot. Reboot {{ inventory_hostname }} when it suits you."
+      when: reboot_required.stat.exists
+      tags:
+        - always

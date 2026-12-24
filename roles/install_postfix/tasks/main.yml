@@ -4,6 +4,7 @@
 
 - set_fact:
     smtp_password: "{{ lookup('env', 'SMTP_PASSWORD') }}"
+  no_log: true
 
 - name: Install Postfix
   apt:
@@ -11,22 +12,22 @@
       - libsasl2-modules
       - mailutils
 
+# no_log: with --diff, Ansible would print the rendered file, password included.
 - name: Generate sasl_password file
   template:
     src: sasl_password.j2
     dest: /etc/postfix/sasl/sasl_passwd
-    mode: 0600
+    mode: "0600"
+  no_log: true
+  notify:
+    - Generate the password database file
+    - Restart postfix
 
+# main.cf holds no secret, and sendmail reads it as whichever user sends the
+# mail, so it has to stay world-readable.
 - name: Generate the Postfix config
   template:
     src: postfix_config.j2
     dest: /etc/postfix/main.cf
-    mode: 0600
-
-- name: Generate the password database file
-  command: postmap hash:/etc/postfix/sasl/sasl_passwd
-
-- name: Restart postfix
-  systemd:
-    state: restarted
-    name: postfix
+    mode: "0644"
+  notify: Restart postfix

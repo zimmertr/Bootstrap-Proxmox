@@ -1,0 +1,9 @@
+# Handlers run in the order they are written here, so the database is rebuilt
+# before Postfix restarts and reads it.
+- name: Generate the password database file
+  command: postmap hash:/etc/postfix/sasl/sasl_passwd
+
+- name: Restart postfix
+  systemd:
+    state: restarted
+    name: postfix
