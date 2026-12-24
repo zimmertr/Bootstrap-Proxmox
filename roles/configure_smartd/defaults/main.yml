@@ -1,4 +1,4 @@
-smartd_email_address: "tj@tjzimmerman.com"
+smartd_email_address: "{{ admin_email }}"
 
 # smartd's T/MM/DD/d/HH format: a short test every day at 02:00, and a long
 # one on the 15th at 05:00. The 15th falls between the monthly scrubs, and

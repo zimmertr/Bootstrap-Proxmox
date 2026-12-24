@@ -1,0 +1,10 @@
+// Written by the install_unattended_upgrades role in Bootstrap-Proxmox.
+// apt reads the files in this directory in name order, so these values
+// override the ones in 50unattended-upgrades, which the package owns.
+Unattended-Upgrade::Mail "{{ email_address }}";
+Unattended-Upgrade::MailReport "{{ email_when }}";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "{{ automatic_reboot_time }}";
+Unattended-Upgrade::SyslogEnable "true";

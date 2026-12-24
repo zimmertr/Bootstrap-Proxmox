@@ -4,60 +4,11 @@
       - unattended-upgrades
       - apt-listchanges
 
-- name: Configuring SMTP notifications for Unattended Upgrades
-  lineinfile:
-      path: /etc/apt/apt.conf.d/50unattended-upgrades
-      regexp: '/?/?Unattended-Upgrade::Mail .*'
-      line: 'Unattended-Upgrade::Mail "{{ email_address }}";'
-      backrefs: yes
-  notify: Restart unattended-upgrades
-
-- name: Configuring when Unattended Upgradesnotifications are sent
-  lineinfile:
-      path: /etc/apt/apt.conf.d/50unattended-upgrades
-      regexp: '/?/?Unattended-Upgrade::MailReport .*'
-      line: 'Unattended-Upgrade::MailReport "{{ email_when }}";'
-      backrefs: yes
-  notify: Restart unattended-upgrades
-
-- name: Configure Unattended Upgrades to remove unused kernel packages
-  lineinfile:
-    path: /etc/apt/apt.conf.d/50unattended-upgrades
-    regexp: '/?/?Unattended-Upgrade::Remove-Unused-Kernel-Packages.*'
-    line: 'Unattended-Upgrade::Remove-Unused-Kernel-Packages true;'
-    backrefs: yes
-  notify: Restart unattended-upgrades
-
-- name: Configure Unattended Upgrades to remove unused package dependencies
-  lineinfile:
-    path: /etc/apt/apt.conf.d/50unattended-upgrades
-    regexp: '/?/?Unattended-Upgrade::Remove-Unused-Dependencies.*'
-    line: 'Unattended-Upgrade::Remove-Unused-Dependencies true;'
-    backrefs: yes
-  notify: Restart unattended-upgrades
-
-- name: Configure Unattended Upgrades to automatically reboot the node when needed
-  lineinfile:
-    path: /etc/apt/apt.conf.d/50unattended-upgrades
-    regexp: '/?/?Unattended-Upgrade::Automatic-Reboot .*'
-    line: 'Unattended-Upgrade::Automatic-Reboot true;'
-    backrefs: yes
-  notify: Restart unattended-upgrades
-
-- name: Configure Unattended Upgrades to reboot the node at {{ automatic_reboot_time }}
-  lineinfile:
-    path: /etc/apt/apt.conf.d/50unattended-upgrades
-    regexp: '/?/?Unattended-Upgrade::Automatic-Reboot-Time.*'
-    line: 'Unattended-Upgrade::Automatic-Reboot-Time "{{ automatic_reboot_time }}";'
-    backrefs: yes
-  notify: Restart unattended-upgrades
-
-- name: Configure Unattended Upgrades to log to syslog.
-  lineinfile:
-    path: /etc/apt/apt.conf.d/50unattended-upgrades
-    regexp: '/?/? ?Unattended-Upgrade::SyslogEnable.*'
-    line: 'Unattended-Upgrade::SyslogEnable true;'
-    backrefs: yes
+- name: Configure Unattended Upgrades
+  template:
+    src: 52unattended-upgrades-local.j2
+    dest: /etc/apt/apt.conf.d/52unattended-upgrades-local
+    mode: "0644"
   notify: Restart unattended-upgrades
 
 - name: Enable unattended-upgrades

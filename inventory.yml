@@ -2,5 +2,25 @@ proxmox_servers:
   vars:
     ansible_ssh_private_key_file: ~/.ssh/sol.milkyway
     ansible_user: root
+
+    # Where the server's mail goes. configure_zed, configure_smartd and
+    # install_unattended_upgrades all read it.
+    admin_email: tj@tjzimmerman.com
+
+    # The ZFS pools. import_zfs_pool imports each one and adds it to Proxmox
+    # as storage on `node` for `content`; configure_zed and install_sanoid
+    # read the names.
+    zfs_pools:
+      - name: DataPool
+        node: earth
+        content:
+          - images
+          - backup
+      - name: FlashPool
+        node: earth
+        content:
+          - images
+          - rootdir
+          - backup
   hosts:
     earth.sol.milkyway:

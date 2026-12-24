@@ -12,6 +12,26 @@
     replace: 'ZED_NOTIFY_VERBOSE=1'
   notify: Restart ZED
 
+# replace reports ok when its regexp matches nothing, so without this a
+# reworded zed.rc would lose both settings and the run would still pass.
+- name: Read zed.rc
+  slurp:
+    src: /etc/zfs/zed.d/zed.rc
+  register: zed_rc
+
+- name: Check that zed.rc holds both settings
+  assert:
+    that:
+      - "('ZED_EMAIL_ADDR=\"' ~ zed_email_address ~ '\"') in zed_rc_lines"
+      - "'ZED_NOTIFY_VERBOSE=1' in zed_rc_lines"
+    fail_msg: >-
+      /etc/zfs/zed.d/zed.rc does not hold ZED_EMAIL_ADDR="{{ zed_email_address }}"
+      and ZED_NOTIFY_VERBOSE=1 on lines of their own. The two tasks above no
+      longer match the file the zfs-zed package ships.
+    quiet: true
+  vars:
+    zed_rc_lines: "{{ (zed_rc.content | b64decode).splitlines() }}"
+
 - name: Copying Systemd units to enable automatic Zpool scrubbing
   copy:
     src: "{{ item }}"
@@ -23,7 +43,10 @@
 - name: Enabling the automatic scrubber for each ZFS Pool
   systemd:
     daemon_reload: yes
-    name: zfs-scrub@{{ item }}.timer
+    name: zfs-scrub@{{ item.name }}.timer
     enabled: yes
-  with_items:
-    - "{{ zpool_list.split(',') }}"
+    # Without this the timer waits for the next boot.
+    state: started
+  loop: "{{ zfs_pools }}"
+  loop_control:
+    label: "{{ item.name }}"

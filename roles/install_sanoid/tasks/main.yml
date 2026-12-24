@@ -9,8 +9,8 @@
     state: directory
 
 - name: Generate the Sanoid configuration file
-  copy:
-    src: "sanoid.conf"
+  template:
+    src: "sanoid.conf.j2"
     dest: "/etc/sanoid/sanoid.conf"
 
 - name: Enable Systemd unit for Sanoid

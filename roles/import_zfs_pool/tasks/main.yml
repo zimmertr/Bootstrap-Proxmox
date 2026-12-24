@@ -1,7 +1,7 @@
 - name: Gather currently imported ZFS pools
   become: true
   command: "zpool list -H -o name"
-  register: zpool_list
+  register: imported_pools
   changed_when: false
 
 - name: Import missing ZFS pools
@@ -10,7 +10,7 @@
   loop: "{{ zfs_pools }}"
   loop_control:
     label: "{{ item.name }}"
-  when: "item.name not in zpool_list.stdout_lines"
+  when: "item.name not in imported_pools.stdout_lines"
 
 - name: Mount all ZFS filesystems
   become: true
