@@ -6,7 +6,7 @@
   loop:
     - pve-enterprise.sources
     - ceph.sources
-  notify: restart pve web services
+  notify: Restart pve web services
   ignore_errors: yes
 
 - name: Remove subscription check files to disable banner
