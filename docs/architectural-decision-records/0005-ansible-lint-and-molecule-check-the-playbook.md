@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-23
-- Decider: TJ, 2026-12-23, choosing "Lint and Molecule" for #71, and then choosing to run ansible-lint here after asking "Why are we adding ansible-lint to yggdrasil?"
+- Decider: TJ, 2026-12-23, choosing "Lint and Molecule" for #71, and then choosing to run ansible-lint here after asking "Why are we adding ansible-lint to yggdrasil?", and "Try it now in pull 79" for covering `disable_enterprise_repository`
 - Issues and PRs: #71, #79
 - Cited in code as: decision record 0005, in `compose.yml` and `.github/workflows/ansible.yml`
 - Guide: [`CLAUDE.md`](../../CLAUDE.md), Rules, "ansible-lint and Molecule check the playbook"
@@ -16,7 +16,7 @@ Nothing in CI ran any Ansible. On 2026-12-23 a run against the server failed bec
 - `.github/workflows/ansible.yml` has two jobs. `ansible-lint` lints every YAML file with no rule skipped. `molecule` runs the playbook in a Debian 13 container with systemd, then runs it again and fails if anything changed.
 - Both run in one image, `community-ansible-dev-tools`, pinned once in `compose.yml`. Molecule starts the Debian container with the podman inside that image.
 - Molecule runs `prepare_proxmox.yml` itself, and skips by tag the roles that can't run in a container. A new role is therefore tested unless someone lists it.
-- `prepare.yml` installs only what a Proxmox server already has. No command is stubbed, and no role has a branch for the test.
+- `prepare.yml` installs only what a Proxmox server already has, including `pve-manager` from Proxmox's own repo. No command is stubbed, and no role has a branch for the test.
 
 | Role | In Molecule | Why |
 | --- | --- | --- |
@@ -26,32 +26,32 @@ Nothing in CI ran any Ansible. On 2026-12-23 a run against the server failed bec
 | `install_unattended_upgrades` | Yes | |
 | `configure_zed` | Yes | systemd skips `zed` itself, because the ZFS module is not loaded |
 | `configure_smartd` | Yes | systemd skips `smartmontools` itself, because its unit refuses to run in a container |
-| `disable_enterprise_repository` | No | Needs Proxmox's `proxmoxlib.js`, `pveproxy` and `pvedaemon` |
+| `disable_enterprise_repository` | Yes | |
+| `configure_cluster` | Yes | |
 | `install_base_packages` | No | `sensors-detect` needs the mainboard's i2c devices |
-| `configure_cluster` | No | Needs `pvecm` |
-| `import_zfs_pool` | No | Needs the ZFS module, real pools and `pvesm` |
-| `install_nfs_server` | No | Needs the kernel's NFS server |
+| `import_zfs_pool` | No | Needs the ZFS module and real pools |
+| `install_nfs_server` | No | Starts the NFS server in the kernel the container shares with the machine running the test, so it depends on that machine |
 
 ## Evidence
 
-All on 2026-12-23. The role results are from the Debian 13 container, with each role run by its tag:
+All on 2026-12-23. "Locally" is Docker Desktop on an Apple silicon Mac, and Proxmox publishes its packages for both amd64 and arm64.
 
-- The six roles marked Yes passed, and a second run of each changed nothing.
-- `disable_enterprise_repository` failed with "Path /usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js does not exist !".
+- The eight roles marked Yes passed, and the second run changed nothing, both locally and on GitHub's `ubuntu-latest`.
+- Locally, after the run, `pve-cluster`, `corosync`, `pveproxy` and `pvedaemon` were active, the web UI answered on port 8006, and `pvecm status` showed a one-node cluster with quorum.
 - `install_base_packages` failed in its handler: `sensors-detect --auto` exited 255 with "No i2c device files found."
-- `configure_cluster` failed with "No such file or directory: b'pvecm'".
-- `import_zfs_pool` was not run past its first command. Run by hand, `zpool list` failed with "The ZFS modules cannot be auto-loaded."
-- `install_nfs_server` failed in its handler: "Unable to start service nfs-server: A dependency job for nfs-server.service failed", after the mount of the `nfsd` filesystem failed.
-- With `configure_smartd`'s `notify` misspelled as `restart smartd`, ansible-lint and Molecule's syntax check passed, and the `molecule` run failed with "The requested handler 'restart smartd' was not found in either the main handlers list nor in the listening handlers list".
-- The `molecule` job took 2 minutes 9 seconds on GitHub's `ubuntu-latest`, and `ansible-lint` took 32 seconds. The same Molecule run took 7 minutes 18 seconds on Docker Desktop on an Apple silicon Mac.
+- `import_zfs_pool` failed at `zpool list` with "The ZFS modules cannot be auto-loaded."
+- `install_nfs_server` failed in a container without `SYS_ADMIN`, because the `nfsd` filesystem could not be mounted. With `SYS_ADMIN`, which `/etc/pve` needs, it passed locally. It has not been tried on GitHub's runner.
+- The original mistake, `restart pve web services` in `disable_enterprise_repository`, failed the `molecule` run with "The requested handler 'restart pve web services' was not found in either the main handlers list nor in the listening handlers list". The same misspelling in `configure_smartd` failed it too, after ansible-lint and Molecule's syntax check had passed.
+- The Proxmox packages took the download in `prepare.yml` from 14 MB to 266 MB, and the `molecule` job on GitHub from 2 minutes 9 seconds to 4 minutes 19 seconds. Locally the whole test took 2 minutes 42 seconds. `ansible-lint` takes about 35 seconds.
 
 ## Alternatives rejected
 
 - An ansible-lint job in yggdrasil's lint module: about 31 repos call that module and only this one has Ansible, so the others would each pull a 555 MB image to lint nothing. It was built as https://github.com/zimmertr/yggdrasil/pull/181 and closed unmerged.
 - ansible-lint alone: it does not catch the misspelled handler that started this.
-- Stubbing `pvecm`, `zpool` and the rest to cover every role: the test would then check the stubs.
+- Stubbing `zpool` and the rest to cover every role: the test would then check the stubs.
+- Leaving Proxmox's packages out, for a job half as long: it would skip `disable_enterprise_repository`, the role whose handler broke the run.
 - Giving the tool image the host's Docker socket: the image has no Docker client, and the socket is root on the host.
 
 ## Consequences
 
-The role whose handler broke the run, `disable_enterprise_repository`, is one Molecule can't run, so the same mistake there would still only show on the server. The same goes for the other four that are skipped. The test also needs the network: Debian's mirrors, Ansible Galaxy, and `raw.githubusercontent.com` for the fancontrol script, so an outage there fails the job.
+A mistake in one of the three skipped roles still only shows on the server. The Proxmox packages are whatever its repo holds that day, so a new release can fail the job with no change here, which is also a warning before the server gets it. The test needs the network: Debian's and Proxmox's repos, Ansible Galaxy, and `raw.githubusercontent.com` for the fancontrol script, so an outage there fails the job.
