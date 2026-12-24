@@ -10,7 +10,10 @@ This repo took a trimmed set of the files a new project starts with (zimmertr/yg
 - The README is TJ's: keep it accurate and in his voice, and never restructure it. A new role gets a row in its table.
 - No secrets in the repo. `install_postfix` reads `SMTP_PASSWORD` from the environment.
 - `install_fancontrol_tool` downloads from zimmertr/Supermicro-X10-Fancontrol's `main`.
-- `configure_smartd` owns `/etc/smartd.conf`: the schedule and address are its defaults, never a hand edit on the server (record 0001).
+- `configure_smartd` owns `/etc/smartd.conf`: the schedule is its default and the address is `admin_email`, never a hand edit on the server (record 0001).
+- A run tells TJ something in one of two ways: a `debug` under `post_tasks` in `prepare_proxmox.yml`, or a task that fails. Never a `debug` inside a role (record 0002).
+- A value two roles need lives once, under `proxmox_servers.vars` in `inventory.yml` (record 0003).
+- Roles that configure something for a pool come after `import_zfs_pool` in `prepare_proxmox.yml` (record 0004).
 - CI is zimmertr/yggdrasil's `pr-title`, `lint` and `scorecard` modules, pinned by commit SHA with the version beside it. Renovate bumps the pin, and a patch or minor merges itself. The PR title is `type(scope): summary`.
 
 ## Issues

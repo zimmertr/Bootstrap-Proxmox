@@ -1,11 +1,9 @@
-[DataPool]
+{% for pool in zfs_pools %}
+[{{ pool.name }}]
     recursive = yes
     use_template = zpool
 
-[FlashPool]
-    recursive = yes
-    use_template = zpool
-
+{% endfor %}
 [template_zpool]
     monitor = yes
     autosnap = yes

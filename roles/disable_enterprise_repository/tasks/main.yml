@@ -36,6 +36,18 @@
     replace: 'false\1'
   notify: Restart pve web services
 
+# replace reports ok both when the patch is in place and when Proxmox has
+# rewritten the code so the regexp no longer fits. grep exits 1 when the
+# patched line is missing, and prepare_proxmox.yml prints that at the end.
+- name: Check that the subscription popup patch is in place
+  ansible.builtin.command:
+    cmd: >-
+      grep -Pzq "false\s*\) \{\s*Ext\.Msg\.show\(\{\s*title: gettext\('No valid subscription'\)"
+      /usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js
+  register: subscription_popup_patch
+  changed_when: false
+  failed_when: subscription_popup_patch.rc > 1
+
 # The next role installs packages, so the cache is refreshed now and not at
 # the end of the play.
 - name: Refresh the apt cache before the next role

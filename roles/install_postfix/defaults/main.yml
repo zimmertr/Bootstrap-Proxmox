@@ -1,4 +1,4 @@
-proxmox_hostname: "earth.sol.milkyway"
+proxmox_hostname: "{{ inventory_hostname }}"
 
 smtp_email: "thomaszimmerman93@gmail.com"
 smtp_port: 587
