@@ -10,6 +10,7 @@
       regexp: '/?/?Unattended-Upgrade::Mail .*'
       line: 'Unattended-Upgrade::Mail "{{ email_address }}";'
       backrefs: yes
+  notify: Restart unattended-upgrades
 
 - name: Configuring when Unattended Upgradesnotifications are sent
   lineinfile:
@@ -17,6 +18,7 @@
       regexp: '/?/?Unattended-Upgrade::MailReport .*'
       line: 'Unattended-Upgrade::MailReport "{{ email_when }}";'
       backrefs: yes
+  notify: Restart unattended-upgrades
 
 - name: Configure Unattended Upgrades to remove unused kernel packages
   lineinfile:
@@ -24,6 +26,7 @@
     regexp: '/?/?Unattended-Upgrade::Remove-Unused-Kernel-Packages.*'
     line: 'Unattended-Upgrade::Remove-Unused-Kernel-Packages true;'
     backrefs: yes
+  notify: Restart unattended-upgrades
 
 - name: Configure Unattended Upgrades to remove unused package dependencies
   lineinfile:
@@ -31,6 +34,7 @@
     regexp: '/?/?Unattended-Upgrade::Remove-Unused-Dependencies.*'
     line: 'Unattended-Upgrade::Remove-Unused-Dependencies true;'
     backrefs: yes
+  notify: Restart unattended-upgrades
 
 - name: Configure Unattended Upgrades to automatically reboot the node when needed
   lineinfile:
@@ -38,6 +42,7 @@
     regexp: '/?/?Unattended-Upgrade::Automatic-Reboot .*'
     line: 'Unattended-Upgrade::Automatic-Reboot true;'
     backrefs: yes
+  notify: Restart unattended-upgrades
 
 - name: Configure Unattended Upgrades to reboot the node at {{ automatic_reboot_time }}
   lineinfile:
@@ -45,6 +50,7 @@
     regexp: '/?/?Unattended-Upgrade::Automatic-Reboot-Time.*'
     line: 'Unattended-Upgrade::Automatic-Reboot-Time "{{ automatic_reboot_time }}";'
     backrefs: yes
+  notify: Restart unattended-upgrades
 
 - name: Configure Unattended Upgrades to log to syslog.
   lineinfile:
@@ -52,9 +58,10 @@
     regexp: '/?/? ?Unattended-Upgrade::SyslogEnable.*'
     line: 'Unattended-Upgrade::SyslogEnable true;'
     backrefs: yes
+  notify: Restart unattended-upgrades
 
-- name: Restart unattended-upgrades
+- name: Enable unattended-upgrades
   systemd:
     name: unattended-upgrades
-    state: restarted
+    state: started
     enabled: yes

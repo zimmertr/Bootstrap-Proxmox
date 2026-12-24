@@ -1,0 +1,4 @@
+- name: Restart ZED
+  systemd:
+    state: restarted
+    name: zed

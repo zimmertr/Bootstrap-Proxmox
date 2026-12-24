@@ -1,6 +1,7 @@
 - name: Upgrade the system
   apt:
     upgrade: yes
+    update_cache: yes
 
 - name: Install base packages
   apt:
@@ -18,12 +19,6 @@
       - sysstat
       - iotop
       - lm-sensors
-
-- name: Detecting system hardware sensors
-  command: sensors-detect --auto
-
-- name: Restarting lm-sensors
-  systemd:
-    name: lm-sensors
-    state: restarted
-    enabled: yes  
+  notify:
+    - Detecting system hardware sensors
+    - Restarting lm-sensors
