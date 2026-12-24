@@ -5,7 +5,7 @@ name: Ansible
 # the second run changes anything. Both run in the image compose.yml pins, with
 # the commands docs/DEVELOPMENT.md gives (decision record 0005).
 #
-# Branch protection requires `Ansible / ansible-lint` and `Ansible / molecule`;
+# Branch protection matches `Ansible / ansible-lint` and `Ansible / molecule`;
 # renaming either strands PRs on a check that never reports.
 on:
   pull_request:

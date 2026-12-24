@@ -14,6 +14,7 @@
     - name: Install the packages Proxmox ships with
       ansible.builtin.apt:
         name:
+          - ca-certificates
           - postfix
           - smartmontools
           - zfs-zed
