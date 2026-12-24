@@ -57,6 +57,14 @@
         - configure_zed
 
     - include_role:
+        name: configure_smartd
+        apply:
+          tags:
+            - configure_smartd
+      tags:
+        - configure_smartd
+
+    - include_role:
         name: install_nfs_server
         apply:
           tags:

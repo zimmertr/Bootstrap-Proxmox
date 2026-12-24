@@ -1,0 +1,5 @@
+# Written by the configure_smartd role in Bootstrap-Proxmox.
+#
+# Every disk smartd finds gets its default checks (-a), the scheduled
+# self-tests (-s), and mail through Debian's smartd-runner when one fails.
+DEVICESCAN -d removable -n standby -a -s {{ smartd_test_schedule }} -m {{ smartd_email_address }} -M exec /usr/share/smartmontools/smartd-runner
