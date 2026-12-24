@@ -1,4 +1,7 @@
 - hosts: proxmox_servers
+  # configure_cluster and import_zfs_pool come before the roles that configure
+  # something for a pool (install_sanoid, configure_zed, install_nfs_server),
+  # so on a new server the pools exist by the time those roles run.
   tasks:
     - include_role:
         name: disable_enterprise_repository
@@ -31,6 +34,22 @@
             - install_postfix
       tags:
         - install_postfix
+
+    - include_role:
+        name: configure_cluster
+        apply:
+          tags:
+            - configure_cluster
+      tags:
+        - configure_cluster
+
+    - include_role:
+        name: import_zfs_pool
+        apply:
+          tags:
+            - import_zfs_pool
+      tags:
+        - import_zfs_pool
 
     - include_role:
         name: install_sanoid
@@ -72,27 +91,13 @@
       tags:
         - install_nfs_server
 
-    - include_role:
-        name: configure_cluster
-        apply:
-          tags:
-            - configure_cluster
-      tags:
-        - configure_cluster
-
-    - include_role:
-        name: import_zfs_pool
-        apply:
-          tags:
-            - import_zfs_pool
-      tags:
-        - import_zfs_pool
-
-  # post_tasks run after every role and handler, so the notice sits just above
-  # the recap. Tagged always, so a run limited to one role's tag prints it too.
-  # Debian leaves this file behind when an upgraded package, usually a kernel,
-  # needs a reboot to take effect.
+  # Everything the run has to tell TJ is printed here, or fails the run where
+  # it happens (decision record 0002). post_tasks run after every role and
+  # handler, so these sit just above the recap. They are tagged always, so a
+  # run limited to one role's tag prints them too.
   post_tasks:
+    # Debian leaves this file behind when an upgraded package, usually a
+    # kernel, needs a reboot to take effect.
     - name: Check whether an upgrade is waiting on a reboot
       stat:
         path: /var/run/reboot-required
@@ -104,5 +109,17 @@
       debug:
         msg: "An upgrade is waiting on a reboot. Reboot {{ inventory_hostname }} when it suits you."
       when: reboot_required.stat.exists
+      tags:
+        - always
+
+    # Undefined when a --tags run skipped disable_enterprise_repository.
+    - name: Subscription popup patch no longer applies
+      debug:
+        msg: >-
+          The "No valid subscription" popup is back. proxmoxlib.js no longer
+          holds the patched line, so the regexp in
+          disable_enterprise_repository has to be updated for this version of
+          proxmox-widget-toolkit.
+      when: subscription_popup_patch is defined and subscription_popup_patch.rc == 1
       tags:
         - always
