@@ -12,10 +12,15 @@
     url: https://raw.githubusercontent.com/zimmertr/Supermicro-X10-Fancontrol/main/fancontrol
     dest: /usr/bin/fancontrol
     mode: '0755'
+    # get_url skips a file that exists unless forced, so without this a fix
+    # upstream never reaches the server.
+    force: true
+  notify: Enable fancontrol service
 
 - name: Download fancontrol systemd service
   ansible.builtin.get_url:
     url: https://raw.githubusercontent.com/zimmertr/Supermicro-X10-Fancontrol/main/fancontrol.service
     dest: /etc/systemd/system/fancontrol.service
     mode: '0644'
+    force: true
   notify: Enable fancontrol service
