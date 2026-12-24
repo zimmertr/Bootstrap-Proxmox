@@ -1,20 +1,42 @@
 - name: Disable Proxmox enterprise repo files
   ansible.builtin.command:
     cmd: mv /etc/apt/sources.list.d/{{ item }} /etc/apt/sources.list.d/{{ item }}.disabled
-  args:
-    creates: /etc/apt/sources.list.d/{{ item }}.disabled
+    # Runs whenever the enabled file exists, so a file that an upgrade puts
+    # back is disabled again.
+    removes: /etc/apt/sources.list.d/{{ item }}
   loop:
     - pve-enterprise.sources
     - ceph.sources
-  notify: Restart pve web services
-  ignore_errors: yes
+  notify: Update apt cache
 
-- name: Remove subscription check files to disable banner
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  loop:
-    - /etc/apt/apt.conf.d/99pve-enterprise
-    - /etc/apt/apt.conf.d/pve-enterprise.conf
+# The file and its contents are the ones Proxmox documents for the
+# no-subscription repo.
+- name: Add the Proxmox no-subscription repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/proxmox.sources
+    content: |
+      Types: deb
+      URIs: http://download.proxmox.com/debian/pve
+      Suites: {{ ansible_distribution_release }}
+      Components: pve-no-subscription
+      Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+    mode: "0644"
+  notify: Update apt cache
+
+# The web UI shows the "No valid subscription" popup unless this test passes,
+# so the test is replaced with `false`. The popup's own title anchors the
+# match, which leaves the same test on the Repositories page alone. An update
+# to proxmox-widget-toolkit puts the file back, and the next run patches it
+# again.
+- name: Disable the subscription popup in the web UI
+  ansible.builtin.replace:
+    path: /usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js
+    regexp: >-
+      res\.data\.status\.toLowerCase\(\) !== 'active'(\s*\) \{\s*Ext\.Msg\.show\(\{\s*title: gettext\('No valid subscription'\))
+    replace: 'false\1'
   notify: Restart pve web services
-  ignore_errors: yes
+
+# The next role installs packages, so the cache is refreshed now and not at
+# the end of the play.
+- name: Refresh the apt cache before the next role
+  ansible.builtin.meta: flush_handlers
