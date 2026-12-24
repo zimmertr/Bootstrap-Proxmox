@@ -1,0 +1,20 @@
+# The real playbook, so its role order, its tags and its post_tasks are tested
+# along with the roles.
+#
+# molecule.yml skips the roles that can't run for real in a container:
+#
+# - configure_cluster runs pvecm, which only Proxmox has.
+# - disable_enterprise_repository patches proxmox-widget-toolkit's
+#   proxmoxlib.js and restarts pveproxy and pvedaemon.
+# - import_zfs_pool runs zpool and pvesm: it needs the ZFS kernel module, real
+#   pools and Proxmox.
+# - install_base_packages runs sensors-detect, which fails without the
+#   mainboard's i2c devices.
+# - install_nfs_server starts the kernel's NFS server, which a container can't.
+#
+# Three of the roles that do run configure a service that has nothing to work
+# with here. systemd skips zed (no ZFS module) and smartmontools (it refuses to
+# run in a container) when their handlers restart them, and fancontrol runs but
+# finds no IPMI device. So for those the test covers the role, not the daemon.
+- name: Converge
+  ansible.builtin.import_playbook: ../../prepare_proxmox.yml

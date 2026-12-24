@@ -2,8 +2,9 @@ name: Lint
 
 # yggdrasil's lint module: actionlint and zizmor's pedantic audits over the
 # workflows, and Semgrep's rule that a tagged Dockerfile FROM carries a digest
-# (this repo has no Dockerfile, so that job scans nothing), shellcheck over
-# any script file, and the docs' links and em dashes.
+# (Molecule's is the only one here), shellcheck over any script file, and the
+# docs' links and em dashes. ansible-lint is not in the module: ansible.yml runs
+# it.
 #
 # Branch protection requires `Lint / actionlint`, `/ zizmor`,
 # `/ semgrep`, `/ shellcheck` and `/ docs` (this job's name, then the

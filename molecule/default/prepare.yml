@@ -1,0 +1,24 @@
+# Only what a Proxmox server already has before the playbook runs. A role that
+# needs more than this to pass is left out, never helped along with a stub.
+- name: Prepare
+  hosts: proxmox_servers
+  tasks:
+    # Proxmox's installer enables contrib, which is where Debian keeps the ZFS
+    # packages.
+    - name: Enable Debian's contrib component
+      ansible.builtin.replace:
+        path: /etc/apt/sources.list.d/debian.sources
+        regexp: '^Components: main$'
+        replace: 'Components: main contrib'
+
+    - name: Install the packages Proxmox ships with
+      ansible.builtin.apt:
+        name:
+          - postfix
+          - smartmontools
+          - zfs-zed
+          - zfsutils-linux
+        # zfsutils-linux recommends building the kernel module, which Proxmox
+        # has in its own kernel.
+        install_recommends: false
+        update_cache: true

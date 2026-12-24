@@ -1,0 +1,14 @@
+- name: Create
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Build the image
+      ansible.builtin.command:
+        cmd: podman build --tag molecule-proxmox {{ playbook_dir }}
+      changed_when: true
+
+    - name: Start the container
+      ansible.builtin.command:
+        cmd: podman run --detach --name {{ item }} --systemd always molecule-proxmox
+      loop: "{{ groups['proxmox_servers'] }}"
+      changed_when: true
