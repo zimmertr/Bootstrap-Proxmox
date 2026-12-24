@@ -1,4 +1,4 @@
 - name: Restart unattended-upgrades
-  systemd:
+  ansible.builtin.systemd:
     name: unattended-upgrades
     state: restarted

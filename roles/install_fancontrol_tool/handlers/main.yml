@@ -1,6 +1,6 @@
 - name: Enable fancontrol service
   ansible.builtin.systemd:
     name: fancontrol
-    enabled: yes
+    enabled: true
     state: restarted
-    daemon_reload: yes
+    daemon_reload: true

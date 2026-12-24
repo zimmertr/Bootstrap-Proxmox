@@ -1,6 +1,5 @@
-proxmox_hostname: "{{ inventory_hostname }}"
+install_postfix_hostname: "{{ inventory_hostname }}"
 
-smtp_email: "thomaszimmerman93@gmail.com"
-smtp_port: 587
-smtp_server: "smtp.gmail.com"
-smtp_tls_enabled: "yes"
+install_postfix_smtp_email: "thomaszimmerman93@gmail.com"
+install_postfix_smtp_port: 587
+install_postfix_smtp_server: "smtp.gmail.com"

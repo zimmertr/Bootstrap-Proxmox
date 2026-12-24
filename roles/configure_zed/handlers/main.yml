@@ -1,4 +1,4 @@
 - name: Restart ZED
-  systemd:
+  ansible.builtin.systemd:
     state: restarted
     name: zed

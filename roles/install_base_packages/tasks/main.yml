@@ -1,12 +1,12 @@
 # dist, not yes: a Proxmox update often adds or removes a package, which
 # apt-get upgrade holds back and leaves the node half upgraded.
 - name: Upgrade the system
-  apt:
+  ansible.builtin.apt:
     upgrade: dist
-    update_cache: yes
+    update_cache: true
 
 - name: Install base packages
-  apt:
+  ansible.builtin.apt:
     pkg:
       - bash-completion
       - bmon

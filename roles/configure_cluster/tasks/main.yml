@@ -1,6 +1,6 @@
 - name: Creating the Proxmox cluster
-  command:
-    cmd: "pvecm create {{ cluster_name }}"
+  ansible.builtin.command:
+    cmd: "pvecm create {{ configure_cluster_name }}"
     # pvecm writes this file when it creates a cluster, so a node that is
     # already in one is left alone.
     creates: /etc/pve/corosync.conf

@@ -1,10 +1,10 @@
 - name: Install NFS Server
-  apt:
+  ansible.builtin.apt:
     pkg: nfs-kernel-server
 
 - name: Generate /etc/exports
-  template:
+  ansible.builtin.template:
     src: exports.j2
     dest: /etc/exports
-    mode: 0644
+    mode: "0644"
   notify: Restart NFS Server

@@ -1,3 +1,3 @@
-email_address: "{{ admin_email }}"
-email_when: "only-on-error"
-automatic_reboot_time: "04:00"
+install_unattended_upgrades_email_address: "{{ admin_email }}"
+install_unattended_upgrades_email_when: "only-on-error"
+install_unattended_upgrades_automatic_reboot_time: "04:00"

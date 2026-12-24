@@ -44,9 +44,9 @@
     cmd: >-
       grep -Pzq "false\s*\) \{\s*Ext\.Msg\.show\(\{\s*title: gettext\('No valid subscription'\)"
       /usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js
-  register: subscription_popup_patch
+  register: disable_enterprise_repository_popup_patch
   changed_when: false
-  failed_when: subscription_popup_patch.rc > 1
+  failed_when: disable_enterprise_repository_popup_patch.rc > 1
 
 # The next role installs packages, so the cache is refreshed now and not at
 # the end of the play.
