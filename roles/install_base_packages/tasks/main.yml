@@ -24,3 +24,15 @@
   notify:
     - Detecting system hardware sensors
     - Restarting lm-sensors
+
+# Debian leaves this file behind when an upgraded package, usually a kernel,
+# needs a reboot to take effect.
+- name: Check whether an upgrade is waiting on a reboot
+  stat:
+    path: /var/run/reboot-required
+  register: reboot_required
+
+- name: Reboot required
+  debug:
+    msg: "An upgrade is waiting on a reboot. Reboot {{ inventory_hostname }} when it suits you."
+  when: reboot_required.stat.exists
