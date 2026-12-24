@@ -15,8 +15,8 @@ Proxmox ships smartd with Debian's stock `/etc/smartd.conf`, which watches each 
 
 - The `configure_smartd` role writes `/etc/smartd.conf` from a template and restarts smartd when the file changes.
 - One `DEVICESCAN` line covers every disk smartd finds, so a replaced or added disk needs no change here.
-- A short test runs every day at 02:00, and a long test on the 15th at 05:00. Both are in `smartd_test_schedule`.
-- Mail goes to `smartd_email_address` through Debian's `smartd-runner`, which is what the stock config uses.
+- A short test runs every day at 02:00, and a long test on the 15th at 05:00. Both are in `configure_smartd_test_schedule`.
+- Mail goes to `configure_smartd_email_address` through Debian's `smartd-runner`, which is what the stock config uses.
 
 ## Evidence
 

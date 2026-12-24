@@ -1,1 +1,1 @@
-zed_email_address: "{{ admin_email }}"
+configure_zed_email_address: "{{ admin_email }}"

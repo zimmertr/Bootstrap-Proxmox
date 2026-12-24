@@ -1,5 +1,5 @@
-myhostname = {{ proxmox_hostname }}
-relayhost = [{{ smtp_server }}]:{{ smtp_port }}
+myhostname = {{ install_postfix_hostname }}
+relayhost = [{{ install_postfix_smtp_server }}]:{{ install_postfix_smtp_port }}
 
 smtp_sasl_auth_enable = yes
 smtp_sasl_security_options = noanonymous

@@ -1,0 +1,44 @@
+name: Ansible
+
+# The playbook's own checks: ansible-lint over every YAML file, and Molecule,
+# which runs the roles that can run in a Debian container, twice, and fails if
+# the second run changes anything. Both run in the image compose.yml pins, with
+# the commands docs/DEVELOPMENT.md gives (decision record 0005).
+#
+# Branch protection matches `Ansible / ansible-lint` and `Ansible / molecule`;
+# renaming either strands PRs on a check that never reports.
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ansible-lint:
+    name: Ansible / ansible-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # checkout
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose run --rm -T ansible-lint
+
+  molecule:
+    name: Ansible / molecule
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # checkout
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose run --rm -T molecule

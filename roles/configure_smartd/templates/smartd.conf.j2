@@ -2,4 +2,4 @@
 #
 # Every disk smartd finds gets its default checks (-a), the scheduled
 # self-tests (-s), and mail through Debian's smartd-runner when one fails.
-DEVICESCAN -d removable -n standby -a -s {{ smartd_test_schedule }} -m {{ smartd_email_address }} -M exec /usr/share/smartmontools/smartd-runner
+DEVICESCAN -d removable -n standby -a -s {{ configure_smartd_test_schedule }} -m {{ configure_smartd_email_address }} -M exec /usr/share/smartmontools/smartd-runner

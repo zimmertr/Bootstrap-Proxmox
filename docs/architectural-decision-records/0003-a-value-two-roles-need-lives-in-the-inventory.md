@@ -16,7 +16,7 @@ The ZFS pool names were written in three roles, the address the server mails in 
 - `admin_email` and `zfs_pools` are set under `proxmox_servers.vars` in `inventory.yml`, beside the SSH key and user.
 - A role that needs the address keeps its own variable and points it at `admin_email`. A role that needs the pools reads `zfs_pools`.
 - `sanoid.conf` is a template built from `zfs_pools`.
-- `proxmox_hostname` is `inventory_hostname`.
+- `install_postfix_hostname` is `inventory_hostname`.
 
 ## Evidence
 
@@ -30,4 +30,4 @@ The ZFS pool names were written in three roles, the address the server mails in 
 
 ## Consequences
 
-A role no longer runs from its own defaults alone: it needs the inventory. `nfs_exports` in `install_nfs_server` still names `/mnt/DataPool` itself, because the export is under review in #77. Nothing checks for a new copy but review.
+A role no longer runs from its own defaults alone: it needs the inventory. `install_nfs_server_exports` in `install_nfs_server` still names `/mnt/DataPool` itself, because the export is under review in #77. Nothing checks for a new copy but review.

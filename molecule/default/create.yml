@@ -1,0 +1,18 @@
+- name: Create
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Build the image
+      ansible.builtin.command:
+        cmd: podman build --tag molecule-proxmox {{ playbook_dir }}
+      changed_when: true
+
+    # pveproxy needs /etc/pve, which pve-cluster mounts with FUSE. The device
+    # and the capability are what that mount takes.
+    - name: Start the container
+      ansible.builtin.command:
+        cmd: >-
+          podman run --detach --name {{ item }} --systemd always
+          --device /dev/fuse --cap-add SYS_ADMIN molecule-proxmox
+      loop: "{{ groups['proxmox_servers'] }}"
+      changed_when: true

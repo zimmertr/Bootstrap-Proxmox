@@ -1,7 +1,7 @@
-smartd_email_address: "{{ admin_email }}"
+configure_smartd_email_address: "{{ admin_email }}"
 
 # smartd's T/MM/DD/d/HH format: a short test every day at 02:00, and a long
 # one on the 15th at 05:00. The 15th falls between the monthly scrubs, and
 # 05:00 is after the 04:00 reboot that install_unattended_upgrades allows,
 # which would interrupt a test that was running.
-smartd_test_schedule: "(S/../.././02|L/../15/./05)"
+configure_smartd_test_schedule: "(S/../.././02|L/../15/./05)"

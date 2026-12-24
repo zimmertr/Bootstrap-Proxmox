@@ -1,20 +1,22 @@
 - name: Install Sanoid
-  apt:
+  ansible.builtin.apt:
     pkg:
       - sanoid
 
 - name: Creating a Sanoid config directory
-  file:
+  ansible.builtin.file:
     path: /etc/sanoid
     state: directory
+    mode: "0755"
 
 - name: Generate the Sanoid configuration file
-  template:
+  ansible.builtin.template:
     src: "sanoid.conf.j2"
     dest: "/etc/sanoid/sanoid.conf"
+    mode: "0644"
 
 - name: Enable Systemd unit for Sanoid
-  systemd:
-    enabled: yes
+  ansible.builtin.systemd:
+    enabled: true
     state: started
     name: sanoid.timer

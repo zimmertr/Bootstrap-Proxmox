@@ -1,0 +1,9 @@
+- name: Destroy
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Remove the container
+      ansible.builtin.command:
+        cmd: podman rm --force --ignore {{ item }}
+      loop: "{{ groups['proxmox_servers'] }}"
+      changed_when: true

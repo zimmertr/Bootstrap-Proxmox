@@ -2,11 +2,11 @@
   ansible.builtin.systemd:
     name: "{{ item }}"
     state: restarted
-    daemon_reload: yes
+    daemon_reload: true
   loop:
     - pveproxy
     - pvedaemon
 
 - name: Update apt cache
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true

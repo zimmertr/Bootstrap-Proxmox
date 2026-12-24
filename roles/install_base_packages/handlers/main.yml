@@ -1,8 +1,9 @@
 - name: Detecting system hardware sensors
-  command: sensors-detect --auto
+  ansible.builtin.command: sensors-detect --auto
+  changed_when: true
 
 - name: Restarting lm-sensors
-  systemd:
+  ansible.builtin.systemd:
     name: lm-sensors
     state: restarted
-    enabled: yes
+    enabled: true

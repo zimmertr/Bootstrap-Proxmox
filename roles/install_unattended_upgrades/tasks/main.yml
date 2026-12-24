@@ -1,18 +1,18 @@
 - name: Install Unattended Upgrades
-  apt:
+  ansible.builtin.apt:
     pkg:
       - unattended-upgrades
       - apt-listchanges
 
 - name: Configure Unattended Upgrades
-  template:
+  ansible.builtin.template:
     src: 52unattended-upgrades-local.j2
     dest: /etc/apt/apt.conf.d/52unattended-upgrades-local
     mode: "0644"
   notify: Restart unattended-upgrades
 
 - name: Enable unattended-upgrades
-  systemd:
+  ansible.builtin.systemd:
     name: unattended-upgrades
     state: started
-    enabled: yes
+    enabled: true

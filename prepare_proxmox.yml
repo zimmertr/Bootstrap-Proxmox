@@ -1,9 +1,11 @@
-- hosts: proxmox_servers
+- name: Prepare the Proxmox server
+  hosts: proxmox_servers
   # configure_cluster and import_zfs_pool come before the roles that configure
   # something for a pool (install_sanoid, configure_zed, install_nfs_server),
   # so on a new server the pools exist by the time those roles run.
   tasks:
-    - include_role:
+    - name: Run disable_enterprise_repository
+      ansible.builtin.include_role:
         name: disable_enterprise_repository
         apply:
           tags:
@@ -11,7 +13,8 @@
       tags:
         - disable_enterprise_repository
 
-    - include_role:
+    - name: Run install_base_packages
+      ansible.builtin.include_role:
         name: install_base_packages
         apply:
           tags:
@@ -19,7 +22,8 @@
       tags:
         - install_base_packages
 
-    - include_role:
+    - name: Run install_fancontrol_tool
+      ansible.builtin.include_role:
         name: install_fancontrol_tool
         apply:
           tags:
@@ -27,7 +31,8 @@
       tags:
         - install_fancontrol_tool
 
-    - include_role:
+    - name: Run install_postfix
+      ansible.builtin.include_role:
         name: install_postfix
         apply:
           tags:
@@ -35,7 +40,8 @@
       tags:
         - install_postfix
 
-    - include_role:
+    - name: Run configure_cluster
+      ansible.builtin.include_role:
         name: configure_cluster
         apply:
           tags:
@@ -43,7 +49,8 @@
       tags:
         - configure_cluster
 
-    - include_role:
+    - name: Run import_zfs_pool
+      ansible.builtin.include_role:
         name: import_zfs_pool
         apply:
           tags:
@@ -51,7 +58,8 @@
       tags:
         - import_zfs_pool
 
-    - include_role:
+    - name: Run install_sanoid
+      ansible.builtin.include_role:
         name: install_sanoid
         apply:
           tags:
@@ -59,7 +67,8 @@
       tags:
         - install_sanoid
 
-    - include_role:
+    - name: Run install_unattended_upgrades
+      ansible.builtin.include_role:
         name: install_unattended_upgrades
         apply:
           tags:
@@ -67,7 +76,8 @@
       tags:
         - install_unattended_upgrades
 
-    - include_role:
+    - name: Run configure_zed
+      ansible.builtin.include_role:
         name: configure_zed
         apply:
           tags:
@@ -75,7 +85,8 @@
       tags:
         - configure_zed
 
-    - include_role:
+    - name: Run configure_smartd
+      ansible.builtin.include_role:
         name: configure_smartd
         apply:
           tags:
@@ -83,7 +94,8 @@
       tags:
         - configure_smartd
 
-    - include_role:
+    - name: Run install_nfs_server
+      ansible.builtin.include_role:
         name: install_nfs_server
         apply:
           tags:
@@ -99,14 +111,14 @@
     # Debian leaves this file behind when an upgraded package, usually a
     # kernel, needs a reboot to take effect.
     - name: Check whether an upgrade is waiting on a reboot
-      stat:
+      ansible.builtin.stat:
         path: /var/run/reboot-required
       register: reboot_required
       tags:
         - always
 
     - name: Reboot required
-      debug:
+      ansible.builtin.debug:
         msg: "An upgrade is waiting on a reboot. Reboot {{ inventory_hostname }} when it suits you."
       when: reboot_required.stat.exists
       tags:
@@ -114,12 +126,12 @@
 
     # Undefined when a --tags run skipped disable_enterprise_repository.
     - name: Subscription popup patch no longer applies
-      debug:
+      ansible.builtin.debug:
         msg: >-
           The "No valid subscription" popup is back. proxmoxlib.js no longer
           holds the patched line, so the regexp in
           disable_enterprise_repository has to be updated for this version of
           proxmox-widget-toolkit.
-      when: subscription_popup_patch is defined and subscription_popup_patch.rc == 1
+      when: disable_enterprise_repository_popup_patch is defined and disable_enterprise_repository_popup_patch.rc == 1
       tags:
         - always

@@ -1,25 +1,26 @@
 - name: Gather currently imported ZFS pools
   become: true
-  command: "zpool list -H -o name"
-  register: imported_pools
+  ansible.builtin.command: "zpool list -H -o name"
+  register: import_zfs_pool_imported
   changed_when: false
 
 - name: Import missing ZFS pools
   become: true
-  command: "zpool import -f {{ item.name }}"
+  ansible.builtin.command: "zpool import -f {{ item.name }}"
   loop: "{{ zfs_pools }}"
   loop_control:
     label: "{{ item.name }}"
-  when: "item.name not in imported_pools.stdout_lines"
+  when: "item.name not in import_zfs_pool_imported.stdout_lines"
+  changed_when: true
 
 - name: Mount all ZFS filesystems
   become: true
-  command: "zfs mount -a"
+  ansible.builtin.command: "zfs mount -a"
   changed_when: false
 
 - name: Gather existing Proxmox storage
-  command: "pvesm status"
-  register: existing_storage
+  ansible.builtin.command: "pvesm status"
+  register: import_zfs_pool_storage
   changed_when: false
   failed_when: false
 
@@ -32,4 +33,5 @@
   loop: "{{ zfs_pools }}"
   loop_control:
     label: "{{ item.name }}"
-  when: "item.name not in existing_storage.stdout"
+  when: "item.name not in import_zfs_pool_storage.stdout"
+  changed_when: true

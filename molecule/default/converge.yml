@@ -1,0 +1,18 @@
+# The real playbook, so its role order, its tags and its post_tasks are tested
+# along with the roles.
+#
+# molecule.yml skips the roles that can't run for real in a container:
+#
+# - import_zfs_pool runs zpool: it needs the ZFS kernel module and real pools.
+# - install_base_packages runs sensors-detect, which fails without the
+#   mainboard's i2c devices.
+# - install_nfs_server starts the NFS server in the kernel, which the container
+#   shares with the machine running the test, so whether it works depends on
+#   that machine.
+#
+# Three of the roles that do run configure a service that has nothing to work
+# with here. systemd skips zed (no ZFS module) and smartmontools (it refuses to
+# run in a container) when their handlers restart them, and fancontrol runs but
+# finds no IPMI device. So for those the test covers the role, not the daemon.
+- name: Converge
+  ansible.builtin.import_playbook: ../../prepare_proxmox.yml

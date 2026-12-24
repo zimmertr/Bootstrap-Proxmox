@@ -1,0 +1,6 @@
+# The connection plugin that lets Ansible reach the test container. The playbook
+# itself uses only ansible.builtin. The file has this name, and not Molecule's
+# default of collections.yml, because Renovate reads requirements.yml.
+collections:
+  - name: containers.podman
+    version: 1.21.2

@@ -1,0 +1,20 @@
+# The one image that lints and tests the playbook, pinned by tag and digest so
+# CI and a local run use the same tools. Renovate's docker-compose updates move
+# the pin (decision record 0005).
+services:
+  ansible-lint:
+    image: ghcr.io/ansible/community-ansible-dev-tools:v26.11.1@sha256:27fa715288df50a6b77e498848f2dbc156c55110f7fdcc50335963d61a79c84f
+    volumes:
+      - .:/workdir:ro
+    working_dir: /workdir
+    command: ansible-lint --offline
+
+  # extends, so the image is pinned once.
+  molecule:
+    extends:
+      service: ansible-lint
+    # Molecule starts the Debian container with the podman inside this image,
+    # which has to create namespaces and mounts of its own. The host's Docker
+    # socket is never mounted, and everything goes away with this container.
+    privileged: true
+    command: molecule test
