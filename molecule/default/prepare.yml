@@ -3,23 +3,53 @@
 - name: Prepare
   hosts: proxmox_servers
   tasks:
-    # Proxmox's installer enables contrib, which is where Debian keeps the ZFS
-    # packages.
+    # Proxmox's installer enables contrib, which is where Debian keeps sanoid.
     - name: Enable Debian's contrib component
       ansible.builtin.replace:
         path: /etc/apt/sources.list.d/debian.sources
         regexp: '^Components: main$'
         replace: 'Components: main contrib'
 
+    - name: Install the CA certificates
+      ansible.builtin.apt:
+        name: ca-certificates
+        update_cache: true
+
+    # The URL and checksum Proxmox documents for installing on top of Debian.
+    - name: Download Proxmox's package signing keys
+      ansible.builtin.get_url:
+        url: https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg
+        dest: /usr/share/keyrings/proxmox-archive-keyring.gpg
+        checksum: sha256:136673be77aba35dcce385b28737689ad64fd785a797e57897589aed08db6e45
+        mode: "0644"
+
+    - name: Add the repo the Proxmox packages come from
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/pve-install-repo.sources
+        content: |
+          Types: deb
+          URIs: http://download.proxmox.com/debian/pve
+          Suites: trixie
+          Components: pve-no-subscription
+          Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
+        mode: "0644"
+
+    # Not proxmox-ve, the package that is all of Proxmox: it adds a kernel, and
+    # a container never boots one.
     - name: Install the packages Proxmox ships with
       ansible.builtin.apt:
         name:
-          - ca-certificates
+          - openssh-server
           - postfix
+          - pve-manager
           - smartmontools
           - zfs-zed
           - zfsutils-linux
-        # zfsutils-linux recommends building the kernel module, which Proxmox
-        # has in its own kernel.
         install_recommends: false
         update_cache: true
+
+    # disable_enterprise_repository adds this repo itself.
+    - name: Remove the repo the Proxmox packages came from
+      ansible.builtin.file:
+        path: /etc/apt/sources.list.d/pve-install-repo.sources
+        state: absent

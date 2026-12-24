@@ -13,7 +13,7 @@ provisioner:
   options:
     # The roles that can't run in a container. converge.yml says why for each.
     # A role that is not listed here is tested, so a new one is by default.
-    skip-tags: configure_cluster,disable_enterprise_repository,import_zfs_pool,install_base_packages,install_nfs_server
+    skip-tags: import_zfs_pool,install_base_packages,install_nfs_server
   env:
     # install_postfix refuses to run without one. Nothing logs in with it.
     SMTP_PASSWORD: not-a-real-password

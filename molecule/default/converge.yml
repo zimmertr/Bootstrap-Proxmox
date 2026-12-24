@@ -3,14 +3,12 @@
 #
 # molecule.yml skips the roles that can't run for real in a container:
 #
-# - configure_cluster runs pvecm, which only Proxmox has.
-# - disable_enterprise_repository patches proxmox-widget-toolkit's
-#   proxmoxlib.js and restarts pveproxy and pvedaemon.
-# - import_zfs_pool runs zpool and pvesm: it needs the ZFS kernel module, real
-#   pools and Proxmox.
+# - import_zfs_pool runs zpool: it needs the ZFS kernel module and real pools.
 # - install_base_packages runs sensors-detect, which fails without the
 #   mainboard's i2c devices.
-# - install_nfs_server starts the kernel's NFS server, which a container can't.
+# - install_nfs_server starts the NFS server in the kernel, which the container
+#   shares with the machine running the test, so whether it works depends on
+#   that machine.
 #
 # Three of the roles that do run configure a service that has nothing to work
 # with here. systemd skips zed (no ZFS module) and smartmontools (it refuses to
