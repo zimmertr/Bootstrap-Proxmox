@@ -1,6 +1,8 @@
+# dist, not yes: a Proxmox update often adds or removes a package, which
+# apt-get upgrade holds back and leaves the node half upgraded.
 - name: Upgrade the system
   apt:
-    upgrade: yes
+    upgrade: dist
     update_cache: yes
 
 - name: Install base packages
