@@ -14,6 +14,7 @@ This repo took a trimmed set of the files a new project starts with (zimmertr/yg
 - A run tells TJ something in one of two ways: a `debug` under `post_tasks` in `prepare_proxmox.yml`, or a task that fails. Never a `debug` inside a role (record 0002).
 - A value two roles need lives once, under `proxmox_servers.vars` in `inventory.yml` (record 0003).
 - Roles that configure something for a pool come after `import_zfs_pool` in `prepare_proxmox.yml` (record 0004).
+- `install_nfs_server` exports `/mnt/DataPool` to the Kubernetes nodes' network only, without `no_root_squash` or `insecure`. Never widen it to `*` (record 0006).
 - ansible-lint and Molecule check the playbook from `.github/workflows/ansible.yml`, in the image `compose.yml` pins. Skip no lint rule, and never stub a command or special-case a role for the test: one that can't run in a container is skipped, with its reason in `molecule/default/converge.yml` (record 0005).
 - The rest of CI is zimmertr/yggdrasil's `pr-title`, `lint` and `scorecard` modules, pinned by commit SHA with the version beside it. Renovate bumps the pin, and a patch or minor merges itself. The PR title is `type(scope): summary`.
 

@@ -1,2 +1,4 @@
+# Only the Kubernetes nodes' network may mount the pool, and root on a node is
+# nobody on the share (record 0006).
 install_nfs_server_exports:
-  - "/mnt/DataPool  *(rw,no_root_squash,async,no_subtree_check,insecure)"
+  - "/mnt/DataPool  192.168.40.0/24(rw,async,no_subtree_check)"
